@@ -6,6 +6,36 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#121214" />
 
+    <!-- desk:head -->
+    <!-- The home page is "the desk": a three.js scene kept as plain files in public/desk (no build step), which
+         draws into the markup held in the <template> at the top of <body>. The script below decides, before anything
+         is shown, whether this visit gets it. Every other address, a browser without WebGL 2 or import maps, and
+         any visit after ?classic=1 (until ?classic=0) get the React app in src/ instead. -->
+    <script type="importmap">
+      { "imports": { "three": "/desk/vendor/three.module.js", "three/addons/": "/desk/vendor/addons/" } }
+    </script>
+    <script>
+      (function () {
+        var w = window, query = location.search, classic = /[?&]classic=1(&|$)/.test(query);
+        try {
+          if (classic) sessionStorage.setItem("classic", "1");
+          else if (/[?&]classic=0(&|$)/.test(query)) sessionStorage.removeItem("classic");
+          classic = sessionStorage.getItem("classic") === "1";
+        } catch (e) { /* storage is closed to this page: the address alone decides */ }
+        var able = !!w.WebGL2RenderingContext && !!(HTMLScriptElement.supports && HTMLScriptElement.supports("importmap"));
+        w.__deskOk = !classic && able;
+        w.__deskOn = w.__deskOk && /^\/(index\.html)?$/.test(location.pathname);
+        if (!w.__deskOn) return;
+        w.__deskSite = { classic: "/?classic=1", store: true };      // read by public/desk/main.js
+        document.documentElement.className = "hosted";      // desk.css keeps clear of the host's badge under this
+        document.write(
+          '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" media="print" onload="this.media=\'all\'">' +
+          '<link rel="stylesheet" href="/desk/desk.css">');
+      })();
+    </script>
+    <!-- /desk:head -->
+
     <title>Boopathi Raja — Full-stack &amp; AI Engineer</title>
     <meta name="description" content="Full-stack and AI engineer. Billing and POS systems running in real shops, AI agents, and inference infrastructure — 22 projects, each labelled with how far it actually got.">
     <meta name="author" content="Boopathi Raja" />
@@ -25,7 +55,198 @@
   </head>
 
   <body>
+    <!-- desk:body -->
+    <!-- The desk's own markup: inert inside the <template>, put on the page by the script under it when this visit
+         gets the desk. Its styles are public/desk/desk.css; its script is public/desk/main.js. -->
+    <template id="desk">
+<canvas id="gl" aria-hidden="true"></canvas>
+<picture class="first" id="first" aria-hidden="true">
+  <source media="(min-aspect-ratio: 1346/1000)" srcset="/desk/assets/first/wide.webp">
+  <source media="(min-aspect-ratio: 21/20)" srcset="/desk/assets/first/mid.webp">
+  <img src="/desk/assets/first/tall.webp" alt="" fetchpriority="high">
+</picture>
+<div class="lens" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<video id="clip" muted playsinline loop preload="none" aria-hidden="true"></video>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Boopathi Raja, back to the start"><i aria-hidden="true">B</i><span>Boopathi<b> Raja</b></span></a>
+  <nav aria-label="Site">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <button class="ghost" id="openList" aria-expanded="false" aria-controls="list"><span class="w">All 26 as a list</span><span class="n">Menu</span></button>
+  </nav>
+</header>
+
+<main>
+  <section class="block hero" data-beat="hero">
+    <p class="eyebrow">Boopathi Raja &mdash; Full-stack &amp; AI engineer &middot; India &middot; IST (UTC+05:30)</p>
+    <h1 aria-label="I build software that ships.">I build software<br><em>that ships.</em></h1>
+    <span class="stamp" id="stamp">In production</span>
+    <p class="note">Billing systems in real shops, AI agents that do real work, inference infrastructure from first principles.</p>
+    <p class="how" id="how" role="status">Setting the desk</p>
+  </section>
+
+  <section class="block" data-beat="ledger">
+    <p class="eyebrow">The ledger</p>
+    <h2 id="ledgerTitle">Every project on record.</h2>
+    <p class="note">Each entry labelled honestly with how far it got. Pick a row on the screen to open it.</p>
+    <button class="go" id="ledgerList">Open all 26 as a list</button>
+  </section>
+
+  <section class="block" data-beat="client" aria-live="polite">
+    <p class="eyebrow" id="cEyebrow"></p>
+    <h2 id="cName"></h2>
+    <p class="note" id="cLine"></p>
+    <div class="row">
+      <button class="go primary" id="cScreen">See it on the monitor</button>
+      <a class="go" id="cLink" href="#work">Read the case study</a>
+    </div>
+  </section>
+
+  <section class="block rowsy" data-beat="jams">
+    <p class="eyebrow">Games and a film &middot; Sep to Dec 2026</p>
+    <h2 id="jTitle">Games.</h2>
+    <p class="note"><span id="jCount">Most were built for game jams.</span> Containment reached the top 10 and Kart Board the top 20 of their Jabali jams. Pick a case to play it on the monitor.</p>
+    <ol class="jams" id="jamItems"></ol>
+  </section>
+
+  <section class="block rowsy" data-beat="hacks">
+    <p class="eyebrow">Hackathons &middot; <span id="hWhen"></span></p>
+    <h2 id="hTitle">Hackathon builds.</h2>
+    <p class="note"><span id="hCount">Each was built against an event's brief and deadline.</span> Pick a print to put it on the monitor.</p>
+    <ol class="jams" id="hackItems"></ol>
+  </section>
+
+  <section class="block rowsy" data-beat="contests">
+    <p class="eyebrow">Contests &middot; <span id="aWhen"></span></p>
+    <h2 id="aTitle">Contest pieces.</h2>
+    <p class="note"><span id="aCount">A shop, three films and a set of animated templates.</span> Pick a print to play it on the monitor.</p>
+    <ol class="jams" id="artItems"></ol>
+  </section>
+
+  <section class="block play" data-beat="play" aria-live="polite">
+    <p class="eyebrow"><span class="chip" id="pStatus"><i></i><span></span></span><span id="pMeta"></span></p>
+    <h2 id="pName"></h2>
+    <p class="note" id="pLine"></p>
+    <div class="row">
+      <a class="go primary" id="pLink" href="#work" target="_blank" rel="noopener">Play it</a>
+      <a class="go" id="pLive" href="#work" target="_blank" rel="noopener">Open the live address</a>
+      <button class="go" id="pPrev" aria-label="The one before it">&larr;</button>
+      <button class="go" id="pNext" aria-label="The next one">&rarr;</button>
+      <button class="go" id="pToggle">Pause</button>
+      <button class="go" id="pClose">Back to the shelf</button>
+    </div>
+  </section>
+
+  <section class="block" data-beat="about">
+    <p class="eyebrow">About</p>
+    <h2>I ship, then I iterate.</h2>
+    <p class="note">Most of my work starts the same way: someone is running a real operation on spreadsheets and WhatsApp, and it's costing them time they can't bill for.</p>
+    <ul class="caps sr">
+      <li><b>Product engineering</b>Schema, API, UI, deploy.</li>
+      <li><b>AI systems</b>Agents, RAG and LLM integration.</li>
+      <li><b>Business tooling</b>POS, billing and inventory.</li>
+      <li><b>Infrastructure</b>Inference runtimes, on-device models.</li>
+    </ul>
+    <h3 class="sub">Work history</h3>
+    <ol class="hist" id="histItems"></ol>
+    <div class="row"><a class="go" href="#about/more">Read the full About</a></div>
+  </section>
+
+  <section class="block" data-beat="end">
+    <p class="eyebrow" id="slotEyebrow">Open slot</p>
+    <h2>Got something worth building?</h2>
+    <p class="note">Freelance and contract work: product builds, AI integration, internal tools. I reply within a day. It is <b class="mono" id="ist">--:--</b> at this desk right now (IST).</p>
+    <form class="ask" id="ask" novalidate>
+      <div class="two">
+        <label for="askName">Name<input id="askName" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="What should I call you?" aria-describedby="askNameErr"></label>
+        <label for="askEmail">Email<input id="askEmail" name="email" type="email" autocomplete="email" required maxlength="255" placeholder="you@company.com" aria-describedby="askEmailErr"></label>
+      </div>
+      <small class="err" id="askNameErr" hidden></small>
+      <small class="err" id="askEmailErr" hidden></small>
+      <label for="askMessage">Message<textarea id="askMessage" name="message" rows="3" required minlength="10" maxlength="4000" placeholder="What are you building, and where does it hurt?" aria-describedby="askMessageErr askHelp"></textarea></label>
+      <small class="err" id="askMessageErr" hidden></small>
+      <div class="sr" aria-hidden="true"><label for="askCompany">Company (leave blank)</label><input id="askCompany" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="askFail" role="alert" hidden>Couldn't send just now. Try again, or write to <span class="to"></span> directly.</p>
+      <div class="row">
+        <button class="go primary" type="submit">Send message</button>
+        <a class="go" href="https://github.com/JrKrishh" target="_blank" rel="noopener">GitHub</a>
+        <a class="go" href="https://www.linkedin.com/in/boopathiraja26/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <p class="fine" id="askHelp">Send opens your mail app with this message, addressed to <span class="to"></span>.</p>
+    </form>
+    <div class="sent" id="askDone" role="status" hidden>
+      <p id="askSaid"><b>Your mail app should be open with the message.</b> If nothing opened, write to <span class="to"></span> directly.</p>
+      <div class="row"><button class="go" id="askCopy" type="button">Copy the address</button><button class="go" id="askAgain" type="button">Write another</button></div>
+    </div>
+  </section>
+</main>
+
+<nav class="rail" id="rail" aria-label="Stops on the desk"></nav>
+
+<aside class="sheet" id="sheet" aria-label="Case study" aria-hidden="true">
+  <button class="x" id="closeSheet" aria-label="Close">&times;</button>
+  <span class="chip" id="sStatus"><i></i><span></span></span>
+  <img id="sCover" alt="" width="800" height="240">
+  <h2 id="sName"></h2>
+  <p class="lead" id="sLine"></p>
+  <p class="mono" id="sMeta" style="font-size:12.5px;color:var(--ink3)"></p>
+  <div id="sBody"></div>
+  <div class="row" id="sLinks"></div>
+  <nav class="pager" id="sPager" aria-label="More projects"></nav>
+</aside>
+
+<aside class="list" id="list" aria-label="Menu and the full record" aria-hidden="true">
+  <button class="x" id="closeList" aria-label="Close">&times;</button>
+  <nav class="jump" aria-label="Places on the desk">
+    <a href="#work">Work</a><a href="#games">Games</a><a href="#hackathons">Hackathons</a><a href="#contests">Contests</a><a href="#about">About</a><a href="#contact">Contact</a>
+  </nav>
+  <h2>All 26 on record</h2>
+  <p class="legend" id="legend"></p>
+  <div id="listItems"></div>
+  <h2 style="margin-top:30px">Games and a film</h2>
+  <ol id="gameItems"></ol>
+  <h2 style="margin-top:30px">Hackathon builds</h2>
+  <ol id="hackList"></ol>
+  <h2 style="margin-top:30px">Contest pieces</h2>
+  <ol id="artList"></ol>
+  <h2 style="margin-top:30px">Work history</h2>
+  <ol id="histList"></ol>
+</aside>
+
+<div class="tip mono" id="tip" aria-hidden="true"></div>
+<p class="tag" id="tag"></p>
+<p class="nogl-note">The desk needs WebGL, which this browser didn't start. <a href="/?classic=1">Open the text edition</a></p>
+<div id="track" aria-hidden="true"></div>
+    </template>
+    <script>if (window.__deskOn) document.body.appendChild(document.getElementById("desk").content);</script>
+    <!-- /desk:body -->
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- desk:load -->
+    <script>
+      /* The desk's scripts: its three data files, then the scene (a module; "three" resolves through the import map).
+         If the scene's script stops with an error before the room is in, the visitor is given the text edition. */
+      if (window.__deskOn) (function () {
+        var left = 3;
+        addEventListener("error", function (e) {
+          if (/\/desk\//.test(e.filename || "") && !document.body.classList.contains("seen")) location.replace("/?classic=1");
+        });
+        function failed() { document.querySelector("#how").textContent = "Could not load the scene. Reload the page."; }
+        function add(src, module, loaded) {
+          var s = document.createElement("script");
+          s.src = src; s.onload = loaded || null; s.onerror = failed;
+          if (module) s.type = "module";
+          document.body.appendChild(s);
+        }
+        function one() { if (!--left) add("/desk/main.js", true); }
+        add("/desk/data.js", false, one); add("/desk/games.js", false, one); add("/desk/board.js", false, one);
+      })();
+    </script>
+    <!-- /desk:load -->
   </body>
 </html>

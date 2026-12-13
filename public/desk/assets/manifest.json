@@ -1,0 +1,10 @@
+{
+  "steel": { "file": "steel/web.glb" },
+  "garments": { "file": "garments/web.glb" },
+  "cake": { "file": "cake/web.glb", "plate": true },
+  "books": { "file": "books/web.glb" },
+  "headphones": { "file": "headphones/web.glb", "roll": 1.5708 },
+  "mouse": { "file": "mouse/web.glb", "turn": 1.5708 },
+  "chair": { "file": "chair/web.glb", "turn": -1.5708 },
+  "plant": { "file": "plant/web.glb" }
+}

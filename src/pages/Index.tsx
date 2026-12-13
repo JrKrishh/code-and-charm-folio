@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import SiteNav from "@/components/SiteNav";
@@ -26,10 +27,22 @@ const HOME_GRID_SLUGS = [
 ];
 
 const Index = () => {
+  // "/" is the desk's address (see index.html) wherever the browser can draw it. Getting here with the desk on offer
+  // means the visitor came from one of the text pages without a page load, so hand over with a real one.
+  const handover = Boolean(window.__deskOk);
+  useEffect(() => {
+    if (!handover) return;
+    const { pathname, search, hash } = window.location;
+    if (pathname === "/") window.location.reload();
+    else window.location.replace("/" + search + hash);      // an address that only resembles "/", such as "//"
+  }, [handover]);
+
   const spotlight = getProject(SPOTLIGHT_SLUG);
   const grid = HOME_GRID_SLUGS.map(getProject).filter(
     (p): p is NonNullable<typeof p> => p != null,
   );
+
+  if (handover) return null;
 
   return (
     <div className="min-h-dvh">
