@@ -836,8 +836,9 @@ function drawStage() {
       g.font = '400 31px Inter'; g.fillStyle = INK2; wrap(g, p.line, cx, cy + 120, 980, 44, 4); g.textAlign = 'left';
     }
   } else {
-    // a client: what the system does on the left, and its live address as a visitor finds it in the well
-    const shot = screens[p.slug], host = p.liveUrl.replace('https://', '').toUpperCase();
+    // a client: what the system does on the left, and its live screen as a visitor finds it in the well (with its address,
+    // unless it is a private client's system: those carry no address anywhere on the page)
+    const shot = screens[p.slug], host = p.liveUrl ? p.liveUrl.replace('https://', '').toUpperCase() : 'PRIVATE CLIENT SYSTEM';
     head('IN PRODUCTION', STATUS.Production, `${two(prod.indexOf(p) + 1)} / ${two(prod.length)}`);
     g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(48, 96, 452, 2);
     let size = 64; do { g.font = `700 ${size}px "Space Grotesk"`; } while (g.measureText(p.name).width > 452 && (size -= 2) > 34);
@@ -1074,11 +1075,11 @@ function play(x) {
     $('#pMeta').textContent = `Built for ${BUILT_FOR[x.slug]} · ${x.year} · ${two(prod.indexOf(x) + 1)} of ${two(prod.length)}`;
     $('#pLine').textContent = x.statusReason;
     $('#pLink').hidden = false; $('#pLink').href = `#work/${x.slug}`; $('#pLink').textContent = 'Read the case study';
-    $('#pLive').href = x.liveUrl;
+    $('#pLive').href = x.liveUrl || '#work';
     clip.pause(); clip.removeAttribute('src'); clip.load();
   }
   $('#pLink').target = row ? '_blank' : '_self';      // a game's link leaves the page; a case study opens here
-  $('#pName').textContent = x.name; $('#pLive').hidden = !!row; $('#pClose').textContent = row === G ? 'Back to the shelf' : row ? 'Back to the board' : 'Back to the desk';
+  $('#pName').textContent = x.name; $('#pLive').hidden = !!row || !x.liveUrl; $('#pClose').textContent = row === G ? 'Back to the shelf' : row ? 'Back to the board' : 'Back to the desk';
   $('#pPrev').hidden = $('#pNext').hidden = !row; $('#pToggle').hidden = !row || x.clip === false;
   ledgerScreen.material.emissiveMap = stageTex; drawStage();
   blocks.play.inert = false; framePlay(innerWidth, innerHeight);

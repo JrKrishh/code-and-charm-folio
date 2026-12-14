@@ -24,7 +24,7 @@ window.PROJECTS = [
       "PostgreSQL"
     ],
     "highlight": "Replaced a paper ledger with a system the shop floor actually adopted — the hard part was matching existing habits, not the code.",
-    "liveUrl": "https://billdashpos.lovable.app",
+    "liveUrl": null,
     "featured": true
   },
   {
@@ -50,7 +50,7 @@ window.PROJECTS = [
       "Lovable Cloud"
     ],
     "highlight": "Checkout is optimised for keyboard and one-handed tablet use, because every extra tap costs the cashier time during a rush.",
-    "liveUrl": "https://womenszone.lovable.app",
+    "liveUrl": null,
     "featured": true
   },
   {
@@ -81,7 +81,7 @@ window.PROJECTS = [
     "metrics": {
       "commits": 222
     },
-    "liveUrl": "https://thesignaturepos.lovable.app",
+    "liveUrl": null,
     "featured": true
   },
   {

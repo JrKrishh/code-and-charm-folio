@@ -93,7 +93,7 @@ export const projects: Project[] = [
     stack: ["React", "TypeScript", "Tailwind CSS", "Lovable Cloud", "PostgreSQL"],
     highlight:
       "Replaced a paper ledger with a system the shop floor actually adopted — the hard part was matching existing habits, not the code.",
-    liveUrl: "https://billdashpos.lovable.app",
+    liveUrl: null, // private client system: no public link
     featured: true,
   },
   {
@@ -116,7 +116,7 @@ export const projects: Project[] = [
     stack: ["React", "TypeScript", "Tailwind CSS", "Lovable Cloud"],
     highlight:
       "Checkout is optimised for keyboard and one-handed tablet use, because every extra tap costs the cashier time during a rush.",
-    liveUrl: "https://womenszone.lovable.app",
+    liveUrl: null, // private client system: no public link
     featured: true,
   },
   {
@@ -143,7 +143,7 @@ export const projects: Project[] = [
     highlight:
       "KOT printing turned a verbal handoff into a paper trail — the fix was operational as much as technical.",
     metrics: { commits: 222 },
-    liveUrl: "https://thesignaturepos.lovable.app",
+    liveUrl: null, // private client system: no public link
     featured: true,
   },
   {

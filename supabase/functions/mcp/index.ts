@@ -36,7 +36,7 @@ var projects = [
     ],
     stack: ["React", "TypeScript", "Tailwind CSS", "Lovable Cloud", "PostgreSQL"],
     highlight: "Replaced a paper ledger with a system the shop floor actually adopted \u2014 the hard part was matching existing habits, not the code.",
-    liveUrl: "https://billdashpos.lovable.app",
+    liveUrl: null,
     featured: true
   },
   {
@@ -57,7 +57,7 @@ var projects = [
     ],
     stack: ["React", "TypeScript", "Tailwind CSS", "Lovable Cloud"],
     highlight: "Checkout is optimised for keyboard and one-handed tablet use, because every extra tap costs the cashier time during a rush.",
-    liveUrl: "https://womenszone.lovable.app",
+    liveUrl: null,
     featured: true
   },
   {
@@ -80,7 +80,7 @@ var projects = [
     architecture: "TanStack Start app with server functions over Supabase Postgres; thermal printing runs through a browser print pipeline against KOT-formatted templates.",
     highlight: "KOT printing turned a verbal handoff into a paper trail \u2014 the fix was operational as much as technical.",
     metrics: { commits: 222 },
-    liveUrl: "https://thesignaturepos.lovable.app",
+    liveUrl: null,
     featured: true
   },
   {
