@@ -782,6 +782,11 @@ scene.updateMatrixWorld(true);
 const screenMid = ledgerScreen.getWorldPosition(V(0, 0, 0)), screenOut = V(0, 0, 1).applyQuaternion(ledgerScreen.getWorldQuaternion(new THREE.Quaternion()));
 const clip = $('#clip'), clipTex = new THREE.VideoTexture(clip), clipScene = new THREE.Scene();      // a video texture: a plain one takes its size from the element's empty width and stays black
 clipTex.colorSpace = THREE.SRGBColorSpace;
+// The real site's host answers a request for part of a file with the whole file, and Safari on an iPhone will not play a
+// video from an address that does that; so each clip is fetched whole, once, and played from that copy in memory.
+const clipCopies = {}, inMemory = (at) => (clipCopies[at] ||= fetch(at).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => URL.createObjectURL(b))
+  .catch(() => { delete clipCopies[at]; return at; }));      // if the fetch fails, the address itself, as before
+let clipFile = '', clipTurn = 0;      // the clip on the monitor by file name (for the checks), and which pick may still give it one
 const clipFace = new THREE.Mesh(new THREE.PlaneGeometry(WELL.w / LW * SCR.w, WELL.h / LH * SCR.h), new THREE.MeshBasicMaterial({ map: clipTex, toneMapped: false, depthTest: false, depthWrite: false, transparent: true }));
 {
   const onScreen = new THREE.Group(); ledgerScreen.matrixWorld.decompose(onScreen.position, onScreen.quaternion, onScreen.scale);
@@ -1067,8 +1072,15 @@ function play(x) {
     $('#pMeta').textContent = `${where(x)} · ${x.when} · ${two(row.indexOf(x) + 1)} of ${row.length}`;
     $('#pLine').textContent = x.line;
     $('#pLink').hidden = !x.url; if (x.url) { $('#pLink').href = x.url; $('#pLink').textContent = x.cta; }
-    if (x.clip === false) { clip.pause(); clip.removeAttribute('src'); clip.load(); }      // no clip: the well keeps the cover
-    else { clip.src = `${ROOT}assets/clips/${x.slug}.mp4`; $('#pToggle').textContent = reduced ? 'Play the clip' : 'Pause'; if (!reduced) clip.play().catch(() => {}); }
+    clip.pause(); clip.removeAttribute('src'); clip.load();      // the well keeps the cover until this piece's clip is in, and for good if it has none
+    if (x.clip !== false) {
+      const mine = ++clipTurn; $('#pToggle').textContent = reduced ? 'Play the clip' : 'Pause';
+      inMemory(`${ROOT}assets/clips/${x.slug}.mp4`).then((src) => {
+        if (mine !== clipTurn || playing !== x) return;      // another piece was picked meanwhile, or the player was shut
+        clip.src = src; clipFile = `${x.slug}.mp4`;
+        if (!reduced) clip.play().catch((e) => { if (e.name === 'NotAllowedError') $('#pToggle').textContent = 'Play the clip'; });      // not started unasked, e.g. by a phone saving power
+      });
+    }
   } else {
     if (!screens[x.slug]) { const im = new Image(); im.onload = () => { screens[x.slug] = im; if (playing === x) drawStage(); }; im.src = `${ROOT}assets/screens/${x.slug}.jpg`; }
     $('#pStatus').className = 'chip Production'; $('#pStatus span').textContent = 'In production';
@@ -1325,7 +1337,7 @@ if (location.hash === '#bake') {         // tools/bake_room_light.py asks for th
   window.__bakeRoomLight = () => bakeRoomLight({ THREE, FullScreenQuad, renderer, scene, lookAround, size: LIGHT.size });
 } else if (!(await loadRoomLight())) lookAround();
 arrived(); buildHot();
-window.__desk = { THREE, scene, camera, renderer, props, BEATS, total, bloom, get exposures() { return exposures; }, get clipOn() { return showing(); },
+window.__desk = { THREE, scene, camera, renderer, props, BEATS, total, bloom, get exposures() { return exposures; }, get clipOn() { return showing(); }, get clipFile() { return clip.getAttribute('src') ? clipFile : ''; },
   show(slug) { const g = G.find((x) => x.slug === slug) || B.find((x) => x.slug === slug) || prod.find((x) => x.slug === slug); if (g) play(g); else stop(); playK = g ? 1 : 0; } };      // for stills: a game on the monitor, camera already there
 // The recorder's hook: one frame of the story at a time. With `n` exposures it is the picture the page builds at rest;
 // with n below zero nothing is drawn. It answers with what the ledger shows, so the recorder can tell when that changes.
