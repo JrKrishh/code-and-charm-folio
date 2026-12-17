@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#121214" />
+    <!-- /2026 is a plain page in public/2026. If the host answers that address with this page instead, go there. -->
+    <script>if (/^\/2026\/?$/.test(location.pathname)) location.replace("/2026/index.html" + location.hash);</script>
 
     <!-- desk:head -->
     <!-- The home page is "the desk": a three.js scene kept as plain files in public/desk (no build step), which
