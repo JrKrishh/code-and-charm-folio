@@ -320,17 +320,23 @@ filter("all");
 /* the shelf: one clip at a time, or all of them in a row */
 const v=$("clip"),pb=$("pb"),cases=$("cases"),bar=$("bar"),allb=$("all"),stage=document.querySelector(".stage");
 cases.innerHTML=G.map((g,i)=>`<button class="case" data-i="${i}" aria-pressed="false"><img src="img/${g.s}.jpg" alt="" width="512" height="512" loading="lazy"><span>${esc(g.n)}</span></button>`).join("");
-let cur=1,reel=false;
-const go=()=>v.play().then(()=>{pb.hidden=true}).catch(()=>{pb.hidden=false});
+let cur=1,reel=false,ticket=0;
+/* each clip is fetched whole and played from memory: this site's host answers range requests with the whole
+   file, and Safari on iPhone will not play a video straight from such a host */
+const blobs=new Map();
+const load=s=>{if(!blobs.has(s))blobs.set(s,fetch("clips/"+s+".mp4").then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b)));return blobs.get(s)};
+const go=()=>{if(!v.getAttribute("src"))return pick(cur,true);v.play().then(()=>{pb.hidden=true}).catch(()=>{pb.hidden=false})};
 function setReel(on){reel=on;v.loop=!on;allb.textContent=on?"Stop":"Play them all";allb.setAttribute("aria-pressed",String(on))}
 function pick(i,play){
  cur=(i+G.length)%G.length;const g=G[cur];
- v.pause();v.poster="clips/"+g.s+".jpg";v.src="clips/"+g.s+".mp4";bar.style.width="0";
+ v.pause();v.removeAttribute("src");v.poster="clips/"+g.s+".jpg";bar.style.width="0";
+ const my=++ticket;
+ load(g.s).catch(()=>{blobs.delete(g.s);return "clips/"+g.s+".mp4"}).then(u=>{if(my!==ticket)return;v.src=u;if(play)go();if(reel)load(G[(cur+1)%G.length].s).catch(()=>{})});
  $("cev").textContent=g.ev+" · "+g.mo;$("cname").textContent=g.n;$("cline").textContent=g.l;
  const r=$("cres");r.textContent=g.r;r.className="res "+g.t;
  const a=$("clink");if(g.u){a.href=g.u;a.textContent=g.c;a.hidden=false}else a.hidden=true;
  cases.querySelectorAll(".case").forEach((b,j)=>b.setAttribute("aria-pressed",String(j===cur)));
- if(play)go();else pb.hidden=false;
+ if(!play)pb.hidden=false;
 }
 const show=()=>{const r=stage.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)stage.scrollIntoView({behavior:smooth,block:"nearest"})};
 pb.addEventListener("click",go);
