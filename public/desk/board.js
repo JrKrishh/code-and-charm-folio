@@ -3,7 +3,7 @@
 // opened signed out on 13 Dec 2026. `result` says how far a piece got in its event: "Submitted" and "Entered" are the
 // ones that were sent in; "Built", "In build" and "Template" are pieces made for an event and NOT submitted (his own
 // word on 13 Dec 2026: "It was built but didn't submit"), so they must never be labelled as entries. `tone` picks the
-// label colour: Top (a placing), Entered, Review (still in build), Made (built, not sent in). `ar` is the cover's width over its height; `clip: false` marks a piece with no clip, and
+// label colour: Top (a placing; `won: true` marks one that judges awarded), Entered, Review (still in build), Made (built, not sent in). `ar` is the cover's width over its height; `clip: false` marks a piece with no clip, and
 // `card: true` one with no picture either (it hangs as a typed index card). `kind: 'film'` marks a film. `tag` is the
 // event's short name for the caption under a print; a contest piece shows its `set` there.
 window.BOARD = [
@@ -31,8 +31,8 @@ window.BOARD = [
   { slug: 'mise', group: 'hack', tag: 'Base44', name: 'Mise', event: 'Base44 Challenge on Contra', when: 'Oct 2026', result: 'Built', tone: 'Made', ar: 16 / 9, clip: false,
     line: 'A recipe app for half-folded phones: paste a recipe and it becomes a cooking ticket with steps, timers and a shopping list.',
     url: 'https://countertop-cook-b3a616c4.base44.app', cta: 'Open Mise' },
-  { slug: 'hack-shield', group: 'hack', name: 'Hack Shield', event: 'White Circle Halo Competition', when: 'Dec 2026', result: 'Submitted', tone: 'Entered', clip: false, card: true,
-    line: 'A small open model, fine-tuned to allow or block each action an AI agent proposes. A team of two; winners are due on 21 December.',
+  { slug: 'hack-shield', group: 'hack', name: 'Hack Shield', event: 'White Circle Halo Competition', when: 'Dec 2026', result: '2nd place', tone: 'Top', won: true, clip: false, card: true,
+    line: 'A small open model, fine-tuned to allow or block each action an AI agent proposes. 2nd place in the Hugging Face post-training track, by a team of two.',
     url: 'https://huggingface.co/spaces/NotoriousYang/hackshield-writeup', cta: 'Read the writeup' },
 
   { slug: 'cloth-room', group: 'contest', set: 'Squarespace', name: 'Cloth Room', event: 'Squarespace × Contra: Build the Future', when: 'Dec 2026', result: 'Entered', tone: 'Entered', ar: 16 / 9, big: true,

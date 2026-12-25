@@ -1125,9 +1125,9 @@ const rowHtml = (p, name = p.short || p.name, mark = how(p), tone = p.tone) => `
 const sets = ARTS.filter((p) => p.small), solo = ARTS.filter((p) => !p.small), filmed = ARTS.filter((p) => p.kind === 'film');
 $('#hWhen').textContent = months(HACKS); $('#aWhen').textContent = months(ARTS);
 $('#hTitle').textContent = `${HACKS.length} hackathon builds.`;
-// how far they got, said plainly: the ones sent in, the ones that ended as a placing, the ones built and kept
-const sentIn = HACKS.filter((p) => p.result === 'Submitted').length, placed = HACKS.filter((p) => p.tone === 'Top').length;
-$('#hCount').textContent = `${numeral(HACKS.length)} builds for ${numeral(new Set(HACKS.map((p) => p.event)).size).toLowerCase()} hackathons and challenges. ${numeral(sentIn)} were submitted, ${numeral(placed).toLowerCase()} ended as placings on a leaderboard, and ${numeral(HACKS.length - sentIn - placed).toLowerCase()} were built to the brief and not sent in.`;
+// how far they got, said plainly: the one that won, the ones that ended as a placing, the ones sent in, the ones built and kept
+const won = HACKS.find((p) => p.won), sentIn = HACKS.filter((p) => p.result === 'Submitted').length, placed = HACKS.filter((p) => p.tone === 'Top' && !p.won).length;
+$('#hCount').textContent = `${numeral(HACKS.length)} builds for ${numeral(new Set(HACKS.map((p) => p.event)).size).toLowerCase()} hackathons and challenges. ${won.name} won ${won.result}. ${numeral(placed)} more ended as placings on a leaderboard, ${numeral(sentIn).toLowerCase()} ${sentIn === 1 ? 'was' : 'were'} submitted, and ${numeral(HACKS.length - sentIn - placed - 1).toLowerCase()} were built to the brief and not sent in.`;
 $('#aTitle').textContent = `${ARTS.length} contest pieces.`;
 const entered = ARTS.filter((p) => p.result === 'Entered').length;
 $('#aCount').textContent = `For three contests on Contra: a concept shop on Squarespace, ${numeral(filmed.length).toLowerCase()} clay films made in Figma Weave, and ${sets.length} animated templates made in SVGator. ${numeral(entered)} were entered (the shop, the films and one template); the other ${numeral(ARTS.length - entered).toLowerCase()} templates were built and not sent in.`;
