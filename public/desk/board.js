@@ -32,8 +32,8 @@ window.BOARD = [
     line: 'A recipe app for half-folded phones: paste a recipe and it becomes a cooking ticket with steps, timers and a shopping list.',
     url: 'https://countertop-cook-b3a616c4.base44.app', cta: 'Open Mise' },
   { slug: 'hack-shield', group: 'hack', name: 'Hack Shield', event: 'Halo Competition', when: 'Dec 2026', result: '2nd place', tone: 'Top', won: true, clip: false, card: true,
-    line: 'A small open model, fine-tuned to allow or block each action an AI agent proposes. 2nd place in the post-training track, by a team of two.',
-    url: 'https://huggingface.co/spaces/NotoriousYang/hackshield-writeup', cta: 'Read the writeup' },
+    line: 'A small open model, fine-tuned to allow or block each action an AI agent proposes. 2nd place in the post-training track, by a team of two. Now called Ozmund.',
+    url: 'https://boopathiraja.dev/ozmund/', cta: 'See Ozmund' },
 
   { slug: 'cloth-room', group: 'contest', set: 'Squarespace', name: 'Cloth Room', event: 'Squarespace × Contra: Build the Future', when: 'Dec 2026', result: 'Entered', tone: 'Entered', ar: 16 / 9, big: true,
     line: 'A concept clothing shop on Squarespace where every garment hangs on a rail as live cloth, cut from a flat product photo.',
